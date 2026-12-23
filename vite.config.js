@@ -11,9 +11,11 @@ import { fileURLToPath } from 'node:url'
 // works fine (there maplibre-gl is served unbundled straight from
 // node_modules — see optimizeDeps.exclude below). Copy it in manually,
 // alongside the built entry chunk (both land in the default `assets/` dir).
-// The worker module itself imports from a sibling `maplibre-gl-shared.mjs`,
-// which needs the same treatment or the worker fails to load silently.
-const MAPLIBRE_WORKER_FILES = ['maplibre-gl-worker.mjs', 'maplibre-gl-shared.mjs']
+// As of maplibre-gl 6.23 the worker is self-contained (older 6.x releases
+// also imported a sibling `maplibre-gl-shared.mjs`, now shipped as an empty
+// stub). If a future release splits the worker again, add the new file(s)
+// here or the worker fails to load silently.
+const MAPLIBRE_WORKER_FILES = ['maplibre-gl-worker.mjs']
 
 function copyMaplibreWorker() {
   return {

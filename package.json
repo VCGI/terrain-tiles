@@ -19,7 +19,7 @@
     "vite": "^8.4.5"
   },
   "dependencies": {
-    "maplibre-gl": "^6.6.0",
+    "maplibre-gl": "^6.23.1",
     "pmtiles": "^4.5.0"
   }
 }
