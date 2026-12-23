@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      # One PR a month for routine minor/patch bumps (vite, svelte, plugin, pmtiles).
+      # maplibre-gl is left out so its updates arrive in their own PR: they can
+      # silently break the production build and need a browser check (see CLAUDE.md).
+      npm-minor-patch:
+        update-types: [minor, patch]
+        exclude-patterns: [maplibre-gl]
