@@ -39,13 +39,19 @@ npm run preview   # serve the production build locally
 
 ## Data sources
 
-- VCGI bare-earth DEM and DSM terrain tiles (sourced from USGS elevation data) are pmtiles served from S3, encoded as terrarium raster-dem — the statewide 35cm bare-earth DEM is `STATEWIDE_2023_35cm_DEMHF_TERRARIUM.pmtiles` (244.02 GB):
+- VCGI bare-earth DEM and DSM terrain tiles (sourced from USGS elevation data) are pmtiles served from S3, encoded as terrarium raster-dem:
+  - Statewide 35cm bare-earth DEM, `STATEWIDE_2023_35cm_DEMHF_TERRARIUM.pmtiles` (244.02 GiB):
+
+    ```
+    https://s3.us-east-2.amazonaws.com/vtopendata-prd/Elevation/STATEWIDE_2023_35cm_DEMHF_TERRARIUM.pmtiles
+    ```
+  - Surface model (DSM) that includes buildings and tree canopy
+- [Mapterhorn](https://mapterhorn.com/attribution)'s global 1m DEM (2013–2017), loaded from its TileJSON endpoint
+- Imagery overlay is VCGI's 2026 statewide 15cm leaf-off orthoimagery, `STATEWIDE_2026_15cm_LeafOFF.pmtiles` (334.81 GiB), served from S3 as raster PMTiles (512px WebP tiles, zoom 6–19):
 
   ```
-  https://s3.us-east-2.amazonaws.com/vtopendata-prd/Elevation/STATEWIDE_2023_35cm_DEMHF_TERRARIUM.pmtiles
+  https://s3.us-east-2.amazonaws.com/vtopendata-prd/Imagery/STATEWIDE_2026_15cm_LeafOFF.pmtiles
   ```
-- [Mapterhorn](https://mapterhorn.com/attribution)'s global 1m DEM (2013–2017), loaded from its TileJSON endpoint
-- Imagery overlay is VCGI's `IMG_VCGI_CLR_WM_CACHE` ArcGIS tile service
 
 See [CLAUDE.md](CLAUDE.md) for architecture notes.
 
