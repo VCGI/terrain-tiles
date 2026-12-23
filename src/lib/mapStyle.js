@@ -15,19 +15,32 @@ const TRANSPARENT_TINT = [
 // valleys through yellow/orange to a pale tone near Vermont's highest
 // summits (~1340m / Mt. Mansfield). Semi-transparent so hillshade relief
 // shading still shows through underneath.
-const HYPSOMETRIC_RAMP = [
-    'interpolate',
-    ['linear'],
-    ['elevation'],
-    0, 'rgba(46, 92, 63, 0.55)',
-    150, 'rgba(90, 138, 74, 0.55)',
-    300, 'rgba(154, 173, 88, 0.55)',
-    500, 'rgba(214, 197, 102, 0.55)',
-    700, 'rgba(214, 157, 92, 0.55)',
-    900, 'rgba(191, 122, 82, 0.55)',
-    1100, 'rgba(163, 107, 89, 0.55)',
-    1300, 'rgba(214, 204, 194, 0.55)',
+const HYPSOMETRIC_STOPS = [
+    [0, 'rgba(46, 92, 63, 0.55)'],
+    [150, 'rgba(90, 138, 74, 0.55)'],
+    [300, 'rgba(154, 173, 88, 0.55)'],
+    [500, 'rgba(214, 197, 102, 0.55)'],
+    [700, 'rgba(214, 157, 92, 0.55)'],
+    [900, 'rgba(191, 122, 82, 0.55)'],
+    [1100, 'rgba(163, 107, 89, 0.55)'],
+    [1300, 'rgba(214, 204, 194, 0.55)'],
 ];
+export const STATEWIDE_MIN_M = HYPSOMETRIC_STOPS[0][0];
+export const STATEWIDE_MAX_M = HYPSOMETRIC_STOPS[HYPSOMETRIC_STOPS.length - 1][0];
+
+/**
+ * The hypsometric ramp stretched over [minMeters, maxMeters]. With no
+ * arguments it is the fixed statewide ramp (0-1300 m); the "fit colors to
+ * view" option passes the elevation range of the current map extent instead.
+ */
+export function hypsometricExpression(minMeters = STATEWIDE_MIN_M, maxMeters = STATEWIDE_MAX_M) {
+    const span = STATEWIDE_MAX_M - STATEWIDE_MIN_M;
+    const stops = HYPSOMETRIC_STOPS.flatMap(([m, color]) => [
+        minMeters + ((m - STATEWIDE_MIN_M) / span) * (maxMeters - minMeters),
+        color,
+    ]);
+    return ['interpolate', ['linear'], ['elevation'], ...stops];
+}
 
 // Every terrain source the map can shade/tint from. 'dem' is the default and
 // keeps the original (unsuffixed) layer ids; the rest get `-${key}` layer id
@@ -78,7 +91,7 @@ function buildHypsometricLayer(terrainSource) {
             visibility: 'none',
         },
         paint: {
-            'color-relief-color': HYPSOMETRIC_RAMP,
+            'color-relief-color': hypsometricExpression(),
         },
     };
 }
@@ -103,15 +116,13 @@ export function buildStyle() {
     return {
         version: 8,
         sources: {
+            // 2026 statewide leaf-off orthoimagery: 15 cm RGB, 512 px WebP
+            // raster PMTiles (z6-19). Zoom range and bounds come from the
+            // archive header via the pmtiles:// protocol.
             imagerySource: {
                 type: 'raster',
-                tiles: [
-                    'https://maps.vcgi.vermont.gov/arcgis/rest/services/EGC_services/IMG_VCGI_CLR_WM_CACHE/ImageServer/tile/{z}/{y}/{x}',
-                ],
-                tileSize: 256,
-                minzoom: 0,
-                maxzoom: 23,
-                bounds: [-73.47075548691062, 42.71150944042681, -71.43789719419486, 45.032768390204836],
+                url: 'pmtiles://https://s3.us-east-2.amazonaws.com/vtopendata-prd/Imagery/STATEWIDE_2026_15cm_LeafOFF.pmtiles',
+                tileSize: 512,
                 attribution: 'VCGI',
             },
             hillshadeSource: {

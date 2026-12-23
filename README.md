@@ -14,9 +14,9 @@ An interactive terrain map of Vermont, built with [MapLibre GL JS](https://mapli
 - Hillshade relief with adjustable sun angle and shadow intensity
 - 3D terrain view
 - Elevation highlighting above and/or below a chosen threshold
-- Hypsometric (elevation-banded) color tinting
+- Hypsometric (elevation-banded) color tinting, optionally fit to the elevations in the current view
 - Switch terrain source between bare-earth DEM, a surface model (DSM) that includes buildings and tree canopy, and Mapterhorn's global 1m DEM (2013–2017)
-- VCGI aerial imagery overlay
+- VCGI 2026 statewide 15cm leaf-off aerial imagery overlay
 - Click-to-draw elevation profile between two points, charted by distance
 
 ## Development

@@ -1,6 +1,15 @@
 <script>
     import { METERS_PER_FOOT } from './geo.js';
-    import { TERRAIN_SOURCES, sourceIdFor, layerIdFor, tintExpression } from './mapStyle.js';
+    import {
+        TERRAIN_SOURCES,
+        STATEWIDE_MIN_M,
+        STATEWIDE_MAX_M,
+        sourceIdFor,
+        layerIdFor,
+        tintExpression,
+        hypsometricExpression,
+    } from './mapStyle.js';
+    import { viewElevationRange } from './viewElevation.js';
 
     let {
         map,
@@ -18,6 +27,8 @@
     let tintBelowEnabled = $state(false);
     let tintBelowElevation = $state(1000);
     let hypsometricEnabled = $state(false);
+    let hypsometricFit = $state(false);
+    let fittedRange = $state(null); // {min, max} meters, or null when not fitted
     let imageryEnabled = $state(false);
 
     function activeHillshadeLayer() {
@@ -104,7 +115,42 @@
 
     function handleHypsometricToggle() {
         map.setLayoutProperty(activeHypsometricLayer(), 'visibility', hypsometricEnabled ? 'visible' : 'none');
+        updateHypsometricRamp();
     }
+
+    function setHypsometricColors(expr) {
+        for (const source of TERRAIN_SOURCES) {
+            map.setPaintProperty(layerIdFor('hypsometric-tint', source.key), 'color-relief-color', expr);
+        }
+    }
+
+    // "Fit colors to view": stretch the ramp over the elevations on screen.
+    // Recomputed whenever the map settles ('idle' fires after moves and after
+    // tiles finish loading), so it follows panning, zooming and source changes.
+    function updateHypsometricRamp() {
+        if (!hypsometricEnabled || !hypsometricFit) return;
+        const range = viewElevationRange(map, activeSource());
+        if (!range) return; // tiles not ready yet; try again on next idle
+        if (fittedRange && Math.abs(range.min - fittedRange.min) < 1 && Math.abs(range.max - fittedRange.max) < 1) return;
+        fittedRange = range;
+        setHypsometricColors(hypsometricExpression(range.min, range.max));
+    }
+
+    function handleHypsometricFitToggle() {
+        fittedRange = null;
+        if (!hypsometricFit) setHypsometricColors(hypsometricExpression());
+        updateHypsometricRamp();
+    }
+
+    $effect(() => {
+        const m = map; // the prop may already be null when this tears down
+        if (!m) return;
+        const onIdle = () => updateHypsometricRamp();
+        m.on('idle', onIdle);
+        return () => m.off('idle', onIdle);
+    });
+
+    const feet = (m) => Math.round(m / METERS_PER_FOOT).toLocaleString('en-US');
 
     function handleTerrainSourceChange() {
         for (const source of TERRAIN_SOURCES) {
@@ -132,6 +178,8 @@
         updateTintAboveExpression();
         updateTintBelowExpression();
         updateHillshadeStyle();
+        fittedRange = null;
+        updateHypsometricRamp();
 
         if (is3d) {
             map.setTerrain({ source: activeSource(), exaggeration: 1 });
@@ -277,6 +325,22 @@
                 <span class="track"></span>
             </span>
         </div>
+        <div class="control-label-row sub-option" class:is-disabled={!hypsometricEnabled}>
+            <label for="hypsometric-fit">Fit colors to view</label>
+            <span class="switch">
+                <input type="checkbox" id="hypsometric-fit" bind:checked={hypsometricFit} onchange={handleHypsometricFitToggle} disabled={!hypsometricEnabled} />
+                <span class="track"></span>
+            </span>
+        </div>
+        {#if hypsometricEnabled}
+            <p class="range-note">
+                {#if hypsometricFit && fittedRange}
+                    Colors span {feet(fittedRange.min)}–{feet(fittedRange.max)} ft in this view
+                {:else}
+                    Colors span {feet(STATEWIDE_MIN_M)}–{feet(STATEWIDE_MAX_M)} ft statewide
+                {/if}
+            </p>
+        {/if}
     </div>
     <hr class="divider" />
     <div class="control">
@@ -432,6 +496,23 @@
 
     #controls .control-row.is-disabled {
         opacity: 0.45;
+    }
+
+    #controls .sub-option {
+        margin-top: 8px;
+        padding-left: 12px;
+        border-left: 2px solid #eee;
+    }
+
+    #controls .sub-option.is-disabled {
+        opacity: 0.45;
+    }
+
+    #controls .range-note {
+        margin: 6px 0 0;
+        color: #777;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
     }
 
     #controls .control-row.is-disabled input {
