@@ -13,6 +13,8 @@ npm run preview   # serve the dist/ build locally
 
 There is no lint or test setup in this repo.
 
+**Dependabot** (`.github/dependabot.yml`) opens one grouped minor/patch npm PR a month, plus a separate PR for each maplibre-gl update, and security-fix PRs as advisories land. There's no CI, so nothing builds these PRs automatically. Before merging any maplibre-gl PR, run `npm run build && npm run preview` and check in a browser that terrain renders, "Fit colors to view" shows a range, and the attribution starts collapsed — `npm run dev` catches none of these failures (see the production-build gotcha below).
+
 ## Architecture
 
 This is a single-page Vite + Svelte 5 (runes) app — no SvelteKit, no router — that renders a MapLibre GL JS terrain map of Vermont.
