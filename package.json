@@ -16,7 +16,7 @@
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "svelte": "^5.63.0",
-    "vite": "^8.4.5"
+    "vite": "^8.4.6"
   },
   "dependencies": {
     "maplibre-gl": "^6.23.1",
